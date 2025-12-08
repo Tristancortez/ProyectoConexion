@@ -15,7 +15,7 @@ import model.Grupo;
 public class DatabaseConnection {
 
     // CONFIGURACIÓN DE CONEXIÓN
-    private static final String URL = "jdbc:oracle:thin:@//localhost:1521/XE";
+    private static final String URL = "jdbc:oracle:thin:@//25.39.251.163:1521/XE";
     private static final String USER = "SYSTEM";
     private static final String PASSWORD = "oracle";
 
@@ -422,7 +422,7 @@ public class DatabaseConnection {
         }
     }
 
-    public boolean insertarMensajeGrupal(String idGrupo, String contenido) {
+    public boolean insertarMensajeGrupal(String idGrupo, String contenido, String remitenteNumTel) {
         if (!conexionExitosa) {
             System.out.println("MODO DEMO: Mensaje grupal simulado - " + contenido);
             return true;
@@ -439,11 +439,11 @@ public class DatabaseConnection {
             String idMensaje = generarIdMensajeGrupalUnico();
 
             // Usar un remitente por defecto (podrías cambiarlo por el usuario actual)
-            String idRemitente = "5522334455"; // Carlos López como ejemplo
+//            String idRemitente = "5522334455"; // Carlos López como ejemplo
 
             stmt.setString(1, idMensaje);
             stmt.setString(2, idGrupo);
-            stmt.setString(3, idRemitente);
+            stmt.setString(3, remitenteNumTel);
             stmt.setString(4, contenido);
 
             int filas = stmt.executeUpdate();
@@ -456,7 +456,7 @@ public class DatabaseConnection {
             // Si es error de duplicado, intentar con otro ID
             if (e.getErrorCode() == 1) {
                 System.out.println("🔄 Reintentando mensaje grupal con nuevo ID...");
-                return insertarMensajeGrupalConReintento(idGrupo, contenido);
+                return insertarMensajeGrupalConReintento(idGrupo, contenido, remitenteNumTel);
             }
             return false;
         }
@@ -484,33 +484,31 @@ public class DatabaseConnection {
     /**
      * Reintento para mensajes grupales
      */
-    private boolean insertarMensajeGrupalConReintento(String idGrupo, String contenido) {
-        String sql = """
-        INSERT INTO MENSAJESGRUPALES (ID_MENSAJE_GRUPO, ID_GRUPO, ID_REMITENTE, 
-        CONTENIDO_TEXTO, FECHA_HORA, TIPO, ESTADO)
+private boolean insertarMensajeGrupalConReintento(String idGrupo, String contenido, String remitenteNumTel) {
+    String sql = """
+        INSERT INTO MENSAJESGRUPALES (ID_MENSAJE_GRUPO, ID_GRUPO, ID_REMITENTE,
+                                      CONTENIDO_TEXTO, FECHA_HORA, TIPO, ESTADO)
         VALUES (?, ?, ?, ?, SYSDATE, 'TEXTO', 'ENTREGADO')
         """;
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            // Generar nuevo ID
-            String idMensaje = generarIdMensajeGrupalUnico();
+    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        String idMensaje = generarIdMensajeGrupalUnico();
 
-            String idRemitente = "5522334455"; // Carlos López como ejemplo
+        stmt.setString(1, idMensaje);
+        stmt.setString(2, idGrupo);
+        stmt.setString(3, remitenteNumTel);   // ← usa el remitente que te pasan
+        stmt.setString(4, contenido);
 
-            stmt.setString(1, idMensaje);
-            stmt.setString(2, idGrupo);
-            stmt.setString(3, idRemitente);
-            stmt.setString(4, contenido);
+        int filas = stmt.executeUpdate();
+        System.out.println("✅ Mensaje grupal guardado (reintento): " + contenido);
+        return filas > 0;
 
-            int filas = stmt.executeUpdate();
-            System.out.println("✅ Mensaje grupal guardado (reintento): " + contenido);
-            return filas > 0;
-
-        } catch (SQLException e) {
-            System.err.println("❌ Error en reintento grupal: " + e.getMessage());
-            return false;
-        }
+    } catch (SQLException e) {
+        System.err.println("❌ Error en reintento grupal: " + e.getMessage());
+        return false;
     }
+}
+
 
     private String generarIdMensajeUnico() {
         String sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(ID_MENSAJEINDIVIDUAL, 4))), 0) FROM MENSAJESINDIVIDUALES";

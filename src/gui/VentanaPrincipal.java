@@ -11,7 +11,7 @@ import java.awt.*;
  * @author Enrique A. Estrada
  */
 public class VentanaPrincipal extends JFrame{
-     
+      private final String currentUserNumTel = "5533445566"; // <-- estamos usando el de ana garcia
     private PanelListaChats panelListaChats;
     private PanelConversacion panelConversacion;
     
@@ -38,7 +38,7 @@ public class VentanaPrincipal extends JFrame{
         
         // Crear los paneles
         panelListaChats = new PanelListaChats();
-        panelConversacion = new PanelConversacion();
+        panelConversacion = new PanelConversacion(currentUserNumTel);
         
         splitPane.setLeftComponent(panelListaChats);
         splitPane.setRightComponent(panelConversacion);
