@@ -25,15 +25,19 @@ public class PanelConversacion extends JPanel{
     private JLabel labelContacto;
     private SimpleDateFormat dateFormat;
     private DatabaseConnection dbConnection;
-    
-    public PanelConversacion() {
-        setLayout(new BorderLayout());
-        setBackground(new Color(240, 242, 245));
-        dateFormat = new SimpleDateFormat("HH:mm");
-        this.dbConnection = new DatabaseConnection();
-        
-        inicializarComponentes();
-    }
+//    private String usuarioActualNumTel = "5533445566"; // TEMPORAL
+    private final String usuarioActualNumTel;
+public PanelConversacion(String usuarioActualNumTel) {
+    this.usuarioActualNumTel = usuarioActualNumTel;   // almacena el remitente actual
+
+    setLayout(new BorderLayout());
+    setBackground(new Color(240, 242, 245));
+    dateFormat = new SimpleDateFormat("HH:mm");
+    this.dbConnection = new DatabaseConnection();
+
+    inicializarComponentes();
+}
+
     
     private void inicializarComponentes() {
         JPanel panelSuperior = crearPanelSuperior();
@@ -179,7 +183,7 @@ public class PanelConversacion extends JPanel{
             if (idChatActual.startsWith("GRUPO_")) {
                 // Es un grupo: extraer el ID real del grupo (quitar "GRUPO_")
                 String idGrupo = idChatActual.substring(6); // "GRUPO_".length() = 6
-                exito = dbConnection.insertarMensajeGrupal(idGrupo, mensaje);
+                exito = dbConnection.insertarMensajeGrupal(idGrupo, mensaje, usuarioActualNumTel);
             } else {
                 // Es un chat individual
                 exito = dbConnection.insertarMensaje(idChatActual, mensaje);
@@ -228,7 +232,7 @@ public class PanelConversacion extends JPanel{
                 // Guardar la respuesta en la base de datos
                 if (idChatActual.startsWith("GRUPO_")) {
                     String idGrupo = idChatActual.substring(6);
-                    dbConnection.insertarMensajeGrupal(idGrupo, respuesta);
+                    dbConnection.insertarMensajeGrupal(idGrupo, respuesta, usuarioActualNumTel);
                 } else {
                     dbConnection.insertarMensaje(idChatActual, respuesta);
                 }
